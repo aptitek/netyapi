@@ -1,0 +1,21 @@
+[tools]
+"github:aptitek/garde-fou" = "0.5.2"
+gitleaks = "8.30.1"
+go = "1.24.2"
+
+[env]
+_.path = ["bin"]
+
+[tasks.build]
+description = "Build the standalone netyapi binary into bin/netyapi"
+run = "go build -o bin/netyapi ./cmd/netyapi"
+
+[tasks.check]
+description = "Run Go vet, unit tests, binary build, gitleaks secret scan, and garde check"
+run = [
+  "go vet ./...",
+  "go test -race ./...",
+  "go build -o bin/netyapi ./cmd/netyapi",
+  "gitleaks detect --source . --no-banner",
+  "garde check --no-cache",
+]

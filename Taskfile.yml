@@ -1,0 +1,24 @@
+---
+version: "3"
+
+tasks:
+  build:
+    desc: Build the standalone netyapi Go binary
+    cmds:
+      - go build -o bin/netyapi ./cmd/netyapi
+  test:
+    desc: Run all Go unit tests with race detector
+    cmds:
+      - go test -v -race ./...
+  vet:
+    desc: Run go vet static analysis
+    cmds:
+      - go vet ./...
+  check:
+    desc: Run full Garde-fou static analysis and security gates
+    cmds:
+      - garde check
+  check:staged:
+    desc: Run fast incremental check on staged Git changes
+    cmds:
+      - garde check --staged --format agent
