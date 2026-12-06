@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "netyapi",
+  "displayName": "NetYapi (NetYParéo)",
+  "version": "0.2.1",
+  "description": "Manage NetYParéo teacher workflows (cahier de textes, devoirs, and multi-class CSV grades import) through an MCP server, skill, and Charm TUI.",
+  "suggestedPrompts": [
+    "Liste mes prochaines séances NetYParéo et vérifie lesquelles n'ont pas encore de cahier de textes",
+    "Remplis le cahier de textes de ma séance Docker avec un résumé clair",
+    "Simule l'import CSV de mes notes multi-classes avant de les enregistrer sur NetYParéo"
+  ],
+  "category": [
+    "Education",
+    "Productivity"
+  ],
+  "author": {
+    "name": "aptitek",
+    "url": "https://github.com/aptitek"
+  },
+  "homepage": "https://github.com/aptitek/netyapi",
+  "repository": "https://github.com/aptitek/netyapi",
+  "license": "MIT",
+  "keywords": [
+    "netypareo",
+    "ypareo",
+    "education",
+    "teachers",
+    "grades",
+    "csv",
+    "mcp",
+    "tui"
+  ]
+}

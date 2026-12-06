@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "netyapi": {
+      "command": "netyapi",
+      "args": ["mcp"]
+    }
+  }
+}

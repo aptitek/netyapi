@@ -1,0 +1,33 @@
+---
+name: netyapi
+description: Manage NetYParéo teacher workflows (sessions, cahier de textes, devoirs, and multi-class CSV grades import) via netyapi MCP tools or --json CLI commands.
+---
+
+# NetYapi — NetYParéo Teacher Assistant
+
+Use this skill when the user wants to inspect their NetYParéo teaching schedule, fill out a *cahier de textes*, create a *devoir*, read student grades, or import multi-class / multi-devoir CSV grades.
+
+## Prerequisites
+
+1. Ensure `netyapi` is installed (`mise use -g github:aptitek/netyapi@0.2.1`).
+2. Ensure the user has signed in manually via `netyapi chrome` (CDP listening on `http://127.0.0.1:9222`).
+
+## Standard Workflows
+
+### Fill a Cahier de textes
+
+1. Call `netypareo_list_sessions` (or `netyapi sessions --json`) to retrieve `session_id` (`codeSeance`) and check `hasCahier`.
+2. Confirm the target session, title, and content with the user.
+3. Call `netypareo_save_cahier_texte` with `session_id`, `title`, and `content`.
+
+### Create a Devoir
+
+1. Call `netypareo_list_groups` to get `group_id` and `eval_type_id`.
+2. Call `netypareo_list_periods_subjects` for that `group_id` to get an open `period_id` and `subject_id`.
+3. Call `netypareo_create_devoir` with `date` in `JJ/MM/AAAA` format.
+
+### Multi-Class / Multi-Devoir CSV Grades Import
+
+1. Run `netypareo_import_csv_grades` with `dry_run: true` first (passing `csv_path` or `csv_content`).
+2. Review matched counts and any unmatched student names with the user.
+3. Once approved, re-run with `dry_run: false` (and `create_missing: true` if new devoirs should be created automatically).

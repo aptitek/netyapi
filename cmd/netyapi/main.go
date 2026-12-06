@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	appVersion     = "0.2.0"
+	appVersion     = "0.2.1"
 	defaultCDPURL  = "http://127.0.0.1:9222"
 	defaultHost    = "ymag.cloud"
 	defaultBaseURL = "https://ecole-ipssi.ymag.cloud/index.php"
@@ -39,6 +39,7 @@ func run(args []string) error {
 		"chrome":     runChrome,
 		"mcp":        runMCP,
 		"schema":     runSchema,
+		"prompt":     runPrompt,
 		"sessions":   runSessions,
 		"groups":     runGroups,
 		"devoirs":    runDevoirs,
@@ -104,7 +105,7 @@ func runSchema(_ []string) error {
 		"version":     appVersion,
 		"description": "LLM-friendly CLI, Charm TUI, and MCP server for NetYPareo teachers",
 		"cli_commands": []string{
-			"tui", "chrome", "mcp", "schema",
+			"tui", "chrome", "mcp", "schema", "prompt [--target antigravity|claude|cursor|generic] [--json]",
 			"sessions --json", "groups --json", "devoirs --json",
 			"cdt --seance <id> --title <t> --content <c> [--json]",
 			"devoir --group <id> --period <id> --subject <id> --theme <t> --date <JJ/MM/AAAA> [--json]",
@@ -180,6 +181,6 @@ func writeJSON(w *os.File, payload any) error {
 }
 
 func printUsage() {
-	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|sessions|groups|devoirs|cdt|devoir|import-csv> [options]")
-	fmt.Println("Tip for LLM agents: run 'netyapi schema' for full JSON schemas or start 'netyapi mcp' over stdio.")
+	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|prompt|sessions|groups|devoirs|cdt|devoir|import-csv> [options]")
+	fmt.Println("Tip for LLM agents: run 'netyapi prompt' for an install prompt, 'netyapi schema' for JSON schemas, or 'netyapi mcp' over stdio.")
 }

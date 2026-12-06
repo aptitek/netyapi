@@ -7,10 +7,17 @@
 1. Installer le binaire :
 
 ```bash
-mise use -g github:aptitek/netyapi@0.2.0
+mise use -g github:aptitek/netyapi@0.2.1
 ```
 
-2. Ouvrir Chrome avec profil dédié et se connecter à NetYParéo :
+2. Installer le plugin Antigravity (`.agents/plugins/netyapi/`) ou générer le prompt d'installation pour n'importe quel agent :
+
+```bash
+# Afficher le prompt prêt à coller dans votre agent :
+netyapi prompt
+```
+
+3. Ouvrir Chrome avec profil dédié et se connecter à NetYParéo :
 
 ```bash
 netyapi chrome
