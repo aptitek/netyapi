@@ -213,3 +213,31 @@ Documentation technique des routes HTTP/AJAX de l'espace **Formateur** (`personn
   - `redirectTo` : `""`.
   - `valeurNotes[{codeNote}]` : note (ex. `"16.50"`) ou `""` si absent / non noté.
   - `codeMotifAbsences[{codeNote}]` : code motif ou `""`.
+
+## Appréciations par matière
+
+- **Page principale** : `GET /evaluation/appreciations-matiere/`
+- **Chargement du tableau** (`@tableauAppreciationsMatiere`) : `POST /evaluation/appreciations-matiere/tableau/` avec `codeRessource` (`codeGroupe`), `typeRessource=63000`, `codePeriodeEvaluation`, `codeMatiere`.
+- **Enregistrement** (`@saveAppreciationsMatiere`) : `POST /evaluation/appreciations-matiere/save/` avec `antiCSRFToken`, les paramètres de contexte et les champs `textarea` retournés par le tableau.
+
+## Appel et émargement dématérialisé
+
+### Appel sur une séance
+
+- **Lecture** : `GET /appel/saisir/planning/{codeSeance}/`
+  - Contient `#form-saisie-appel`, `antiCSRFToken` et les lignes `.table-polymorph-row-inner` portant `data-code-apprenant`, `data-nom-apprenant` et `data-button-appel-is-absent`.
+- **Validation** : `POST /appel/valider/planning/` avec `antiCSRFToken`, `codeRessource` (`codePersonnel`), `typeRessource=93500`, `codeSeance`, `absents[]` et `codeMotif[<codeApprenant>]` (`60` = Absence injustifiée, `59` = Absence justifiée, `62` = Retard injustifié).
+
+### Émargement dématérialisé
+
+- **Ouverture de la feuille** : `GET /emargement/{codeSeance}` (attention : verrouille la session en mode émargement jusqu'à validation ou appel de `/emargement/annuler/`).
+- **Actions AJAX** :
+  - `POST /emargement/absence/` et `POST /emargement/supprimer-absence/`
+  - `POST /emargement/retard-depart/` et `POST /emargement/supprimer-retard/`
+  - `POST /emargement/enregistrer-emargement/` (signature formateur)
+  - `POST /emargement/annuler/` (sortie du mode émargement)
+  - `GET /emargement/pdf/{codeSeance}` (feuille de présence PDF)
+
+## Export planning vers iCalendar (`.ics`)
+
+`netyapi` génère un fichier **RFC 5545** (`.ics`, fuseau `Europe/Paris`) à partir des séances récupérées via `/planning/datepicker/infos/...` et `/planning/jour/ajax/...` (`netyapi ics --out planning.ics` ou outil MCP `netypareo_export_planning_ics`).

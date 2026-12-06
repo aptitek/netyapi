@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	appVersion     = "0.2.1"
+	appVersion     = "0.3.0"
 	defaultCDPURL  = "http://127.0.0.1:9222"
 	defaultHost    = "ymag.cloud"
 	defaultBaseURL = "https://ecole-ipssi.ymag.cloud/index.php"
@@ -36,16 +36,20 @@ func run(args []string) error {
 		return runTUI(restArgs(args))
 	}
 	handlers := map[string]func([]string) error{
-		"chrome":     runChrome,
-		"mcp":        runMCP,
-		"schema":     runSchema,
-		"prompt":     runPrompt,
-		"sessions":   runSessions,
-		"groups":     runGroups,
-		"devoirs":    runDevoirs,
-		"cdt":        runCDT,
-		"devoir":     runDevoir,
-		"import-csv": runImportCSV,
+		"chrome":        runChrome,
+		"mcp":           runMCP,
+		"schema":        runSchema,
+		"prompt":        runPrompt,
+		"sessions":      runSessions,
+		"groups":        runGroups,
+		"devoirs":       runDevoirs,
+		"cdt":           runCDT,
+		"devoir":        runDevoir,
+		"import-csv":    runImportCSV,
+		"appreciations": runAppreciations,
+		"appel":         runAppel,
+		"emargement":    runEmargement,
+		"ics":           runICS,
 	}
 	if args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		printUsage()
@@ -110,6 +114,10 @@ func runSchema(_ []string) error {
 			"cdt --seance <id> --title <t> --content <c> [--json]",
 			"devoir --group <id> --period <id> --subject <id> --theme <t> --date <JJ/MM/AAAA> [--json]",
 			"import-csv [--dry-run] [--create-missing] [--json] <file.csv>",
+			"appreciations --group <id> --period <id> --subject <id> [--set <field=text>] [--json]",
+			"appel --seance <id> [--submit --absent <id1,id2> --motif <code>] [--json]",
+			"emargement --seance <id> --action <absent|remove-absent|retard|remove-retard|sign|cancel> [--student <id>] [--json]",
+			"ics [--from JJ-MM-AAAA] [--to JJ-MM-AAAA] [--out planning.ics] [--json]",
 		},
 		"mcp_tools": srv.Definitions(),
 	}
@@ -181,6 +189,6 @@ func writeJSON(w *os.File, payload any) error {
 }
 
 func printUsage() {
-	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|prompt|sessions|groups|devoirs|cdt|devoir|import-csv> [options]")
+	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|prompt|sessions|groups|devoirs|cdt|devoir|import-csv|appreciations|appel|emargement|ics> [options]")
 	fmt.Println("Tip for LLM agents: run 'netyapi prompt' for an install prompt, 'netyapi schema' for JSON schemas, or 'netyapi mcp' over stdio.")
 }

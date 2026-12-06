@@ -22,18 +22,26 @@ func RegisterNetYpareoTools(srv *Server, client *netypareo.Client) {
 	srv.Register(defCreateDevoir(), handleCreateDevoir(client))
 	srv.Register(defGetDevoirNotes(), handleGetDevoirNotes(client))
 	srv.Register(defImportCSV(), handleImportCSV(client))
+	registerAttendanceTools(srv, client)
 }
 
-func handleListSessions(client *netypareo.Client) ToolHandler {
+func jsonToolHandler[P any](fn func(ctx context.Context, params P) (any, error)) ToolHandler {
 	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			From  string `json:"from"`
-			To    string `json:"to"`
-			Limit int    `json:"limit"`
-		}
+		var p P
 		if err := decodeArgs(raw, &p); err != nil {
 			return nil, err
 		}
+		return fn(ctx, p)
+	}
+}
+
+func handleListSessions(client *netypareo.Client) ToolHandler {
+	type params struct {
+		From  string `json:"from"`
+		To    string `json:"to"`
+		Limit int    `json:"limit"`
+	}
+	return jsonToolHandler(func(ctx context.Context, p params) (any, error) {
 		from, to, limit := normalizeSessionQuery(p.From, p.To, p.Limit)
 		teacherID, err := client.TeacherID(ctx)
 		if err != nil {
@@ -45,7 +53,7 @@ func handleListSessions(client *netypareo.Client) ToolHandler {
 		}
 		sessions := collectSessions(ctx, client, days, limit)
 		return map[string]any{"teacher_id": teacherID, "days": days, "sessions": sessions}, nil
-	}
+	})
 }
 
 func normalizeSessionQuery(from, to string, limit int) (string, string, int) {
@@ -75,28 +83,20 @@ func collectSessions(ctx context.Context, client *netypareo.Client, days []strin
 	return sessions
 }
 
+type saveCahierParams struct {
+	SessionID int    `json:"session_id"`
+	CahierID  int    `json:"cahier_id"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+}
+
 func handleSaveCahier(client *netypareo.Client) ToolHandler {
-	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			SessionID int    `json:"session_id"`
-			CahierID  int    `json:"cahier_id"`
-			Title     string `json:"title"`
-			Content   string `json:"content"`
-		}
-		if err := decodeArgs(raw, &p); err != nil {
-			return nil, err
-		}
+	return jsonToolHandler(func(ctx context.Context, p saveCahierParams) (any, error) {
 		id, err := client.SaveCahierTexte(ctx, domain.CahierTexteInput{
-			CahierID:  p.CahierID,
-			SessionID: p.SessionID,
-			Title:     p.Title,
-			Content:   p.Content,
+			CahierID: p.CahierID, SessionID: p.SessionID, Title: p.Title, Content: p.Content,
 		})
-		if err != nil {
-			return nil, err
-		}
-		return map[string]int{"code_net_cahier": id}, nil
-	}
+		return map[string]int{"code_net_cahier": id}, err
+	})
 }
 
 func handleListGroups(client *netypareo.Client) ToolHandler {
@@ -110,13 +110,10 @@ func handleListGroups(client *netypareo.Client) ToolHandler {
 }
 
 func handleListPeriodsSubjects(client *netypareo.Client) ToolHandler {
-	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			GroupID int `json:"group_id"`
-		}
-		if err := decodeArgs(raw, &p); err != nil {
-			return nil, err
-		}
+	type params struct {
+		GroupID int `json:"group_id"`
+	}
+	return jsonToolHandler(func(ctx context.Context, p params) (any, error) {
 		periods, err := client.ListPeriods(ctx, p.GroupID)
 		if err != nil {
 			return nil, err
@@ -129,7 +126,7 @@ func handleListPeriodsSubjects(client *netypareo.Client) ToolHandler {
 			}
 		}
 		return map[string]any{"periods": periods, "subjects": subjects}, nil
-	}
+	})
 }
 
 func handleListDevoirs(client *netypareo.Client) ToolHandler {
@@ -143,62 +140,48 @@ func handleListDevoirs(client *netypareo.Client) ToolHandler {
 }
 
 func handleCreateDevoir(client *netypareo.Client) ToolHandler {
-	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			GroupID     int    `json:"group_id"`
-			PeriodID    int    `json:"period_id"`
-			SubjectID   int    `json:"subject_id"`
-			EvalTypeID  int    `json:"eval_type_id"`
-			Coefficient string `json:"coefficient"`
-			Date        string `json:"date"`
-			Theme       string `json:"theme"`
-		}
-		if err := decodeArgs(raw, &p); err != nil {
-			return nil, err
-		}
+	type params struct {
+		GroupID     int    `json:"group_id"`
+		PeriodID    int    `json:"period_id"`
+		SubjectID   int    `json:"subject_id"`
+		EvalTypeID  int    `json:"eval_type_id"`
+		Coefficient string `json:"coefficient"`
+		Date        string `json:"date"`
+		Theme       string `json:"theme"`
+	}
+	return jsonToolHandler(func(ctx context.Context, p params) (any, error) {
 		id, err := client.CreateDevoir(ctx, domain.DevoirInput{
-			GroupID:     p.GroupID,
-			PeriodID:    p.PeriodID,
-			SubjectID:   p.SubjectID,
-			EvalTypeID:  p.EvalTypeID,
-			Coefficient: p.Coefficient,
-			DateFR:      p.Date,
-			Theme:       p.Theme,
+			GroupID: p.GroupID, PeriodID: p.PeriodID, SubjectID: p.SubjectID,
+			EvalTypeID: p.EvalTypeID, Coefficient: p.Coefficient, DateFR: p.Date, Theme: p.Theme,
 		})
 		if err != nil {
 			return nil, err
 		}
 		return map[string]int{"code_devoir": id}, nil
-	}
+	})
 }
 
 func handleGetDevoirNotes(client *netypareo.Client) ToolHandler {
-	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			DevoirID int `json:"devoir_id"`
-		}
-		if err := decodeArgs(raw, &p); err != nil {
-			return nil, err
-		}
+	type params struct {
+		DevoirID int `json:"devoir_id"`
+	}
+	return jsonToolHandler(func(ctx context.Context, p params) (any, error) {
 		_, rows, err := client.LoadDevoirNotes(ctx, p.DevoirID)
 		if err != nil {
 			return nil, err
 		}
 		return map[string]any{"devoir_id": p.DevoirID, "students": rows}, nil
-	}
+	})
 }
 
 func handleImportCSV(client *netypareo.Client) ToolHandler {
-	return func(ctx context.Context, raw json.RawMessage) (any, error) {
-		var p struct {
-			CSVPath       string `json:"csv_path"`
-			CSVContent    string `json:"csv_content"`
-			DryRun        *bool  `json:"dry_run"`
-			CreateMissing bool   `json:"create_missing"`
-		}
-		if err := decodeArgs(raw, &p); err != nil {
-			return nil, err
-		}
+	type params struct {
+		CSVPath       string `json:"csv_path"`
+		CSVContent    string `json:"csv_content"`
+		DryRun        *bool  `json:"dry_run"`
+		CreateMissing bool   `json:"create_missing"`
+	}
+	return jsonToolHandler(func(ctx context.Context, p params) (any, error) {
 		data, err := readCSVPayload(p.CSVPath, p.CSVContent)
 		if err != nil {
 			return nil, err
@@ -209,14 +192,13 @@ func handleImportCSV(client *netypareo.Client) ToolHandler {
 		}
 		dryRun := p.DryRun == nil || *p.DryRun
 		results, err := netypareo.ImportBatches(ctx, client, batches, netypareo.ImportOptions{
-			DryRun:        dryRun,
-			CreateMissing: p.CreateMissing,
+			DryRun: dryRun, CreateMissing: p.CreateMissing,
 		})
 		if err != nil {
 			return nil, err
 		}
 		return map[string]any{"dry_run": dryRun, "results": results}, nil
-	}
+	})
 }
 
 func readCSVPayload(path, inline string) ([]byte, error) {

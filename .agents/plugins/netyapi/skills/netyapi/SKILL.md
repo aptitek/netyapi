@@ -31,3 +31,10 @@ Use this skill when the user wants to inspect their NetYParéo teaching schedule
 1. Run `netypareo_import_csv_grades` with `dry_run: true` first (passing `csv_path` or `csv_content`).
 2. Review matched counts and any unmatched student names with the user.
 3. Once approved, re-run with `dry_run: false` (and `create_missing: true` if new devoirs should be created automatically).
+
+### Appreciations, Appel, Emargement, and ICS Export
+
+- **Appreciations**: Call `netypareo_get_appreciations` then `netypareo_save_appreciations` (or `netyapi appreciations --group <id> --period <id> --subject <id> --json`).
+- **Appel (roll call)**: Call `netypareo_get_appel` to inspect enrolled students, then `netypareo_submit_appel` after confirmation.
+- **Emargement**: Use `netypareo_emargement` (`absent`, `remove-absent`, `retard`, `remove-retard`, `sign`, `cancel`).
+- **Planning to `.ics`**: Call `netypareo_export_planning_ics` (or `netyapi ics --out planning.ics`).

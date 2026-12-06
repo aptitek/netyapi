@@ -53,6 +53,12 @@ Ajoutez la configuration suivante dans votre client MCP (Claude Desktop, Cursor,
 | `netypareo_create_devoir` | Crée un nouveau devoir pour un groupe, une période et une matière |
 | `netypareo_get_devoir_notes` | Lit les apprenants et les notes actuelles d'un `devoir_id` |
 | `netypareo_import_csv_grades` | Importe des notes multi-classes / multi-devoirs (`csv_path` ou `csv_content`, `dry_run` par défaut à `true`) |
+| `netypareo_get_appreciations` | Lit les appréciations par matière d'un groupe et d'une période |
+| `netypareo_save_appreciations` | Enregistre des appréciations par matière |
+| `netypareo_get_appel` | Lit la feuille d'appel (présents/absents) d'une séance |
+| `netypareo_submit_appel` | Valide l'appel d'une séance avec la liste des absents |
+| `netypareo_emargement` | Pilote l'émargement dématérialisé (`absent`, `retard`, `sign`, `cancel`) |
+| `netypareo_export_planning_ics` | Exporte le planning formateur au format iCalendar (`.ics` RFC 5545) |
 
 ## Mode CLI structuré pour agents (`--json` & `schema`)
 

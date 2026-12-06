@@ -12,6 +12,25 @@ import (
 	"github.com/aptitek/netyapi/internal/netypareo"
 )
 
+func runWithClient(cdpURL string, timeout time.Duration, fn func(context.Context, *netypareo.Client) error) error {
+	client, cleanup, err := connectClient(cdpURL)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return fn(ctx, client)
+}
+
+func emitResult(asJSON bool, payload any, humanMsg string) error {
+	if asJSON {
+		return writeJSON(os.Stdout, payload)
+	}
+	fmt.Println(humanMsg)
+	return nil
+}
+
 func runCDT(args []string) error {
 	fs := flag.NewFlagSet("cdt", flag.ContinueOnError)
 	cdpURL := fs.String("cdp", envOrDefault("NETYAPI_CDP_URL", defaultCDPURL), "URL Chrome CDP")
@@ -22,27 +41,15 @@ func runCDT(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	client, cleanup, err := connectClient(*cdpURL)
-	if err != nil {
-		return err
-	}
-	defer cleanup()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	id, err := client.SaveCahierTexte(ctx, domain.CahierTexteInput{
-		SessionID: *seance,
-		Title:     *title,
-		Content:   *content,
+	return runWithClient(*cdpURL, 15*time.Second, func(ctx context.Context, client *netypareo.Client) error {
+		id, err := client.SaveCahierTexte(ctx, domain.CahierTexteInput{
+			SessionID: *seance, Title: *title, Content: *content,
+		})
+		if err != nil {
+			return err
+		}
+		return emitResult(*asJSON, map[string]int{"code_net_cahier": id}, fmt.Sprintf("Cahier de textes enregistre: code_net_cahier=%d", id))
 	})
-	if err != nil {
-		return err
-	}
-	if *asJSON {
-		return writeJSON(os.Stdout, map[string]int{"code_net_cahier": id})
-	}
-	fmt.Printf("Cahier de textes enregistre: code_net_cahier=%d\n", id)
-	return nil
 }
 
 func runDevoir(args []string) error {
@@ -57,29 +64,15 @@ func runDevoir(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	client, cleanup, err := connectClient(*cdpURL)
-	if err != nil {
-		return err
-	}
-	defer cleanup()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	id, err := client.CreateDevoir(ctx, domain.DevoirInput{
-		GroupID:   *groupID,
-		PeriodID:  *periodID,
-		SubjectID: *subjectID,
-		DateFR:    *dateFR,
-		Theme:     *theme,
+	return runWithClient(*cdpURL, 20*time.Second, func(ctx context.Context, client *netypareo.Client) error {
+		id, err := client.CreateDevoir(ctx, domain.DevoirInput{
+			GroupID: *groupID, PeriodID: *periodID, SubjectID: *subjectID, DateFR: *dateFR, Theme: *theme,
+		})
+		if err != nil {
+			return err
+		}
+		return emitResult(*asJSON, map[string]int{"code_devoir": id}, fmt.Sprintf("Devoir cree: codeDevoir=%d", id))
 	})
-	if err != nil {
-		return err
-	}
-	if *asJSON {
-		return writeJSON(os.Stdout, map[string]int{"code_devoir": id})
-	}
-	fmt.Printf("Devoir cree: codeDevoir=%d\n", id)
-	return nil
 }
 
 func runImportCSV(args []string) error {
@@ -102,26 +95,19 @@ func runImportCSV(args []string) error {
 	if err != nil {
 		return err
 	}
-	client, cleanup, err := connectClient(*cdpURL)
-	if err != nil {
-		return err
-	}
-	defer cleanup()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	results, err := netypareo.ImportBatches(ctx, client, batches, netypareo.ImportOptions{
-		DryRun:        *dryRun,
-		CreateMissing: *createMissing,
+	return runWithClient(*cdpURL, 60*time.Second, func(ctx context.Context, client *netypareo.Client) error {
+		results, err := netypareo.ImportBatches(ctx, client, batches, netypareo.ImportOptions{
+			DryRun: *dryRun, CreateMissing: *createMissing,
+		})
+		if err != nil {
+			return err
+		}
+		if *asJSON {
+			return writeJSON(os.Stdout, map[string]any{"dry_run": *dryRun, "results": results})
+		}
+		printBatchResults(results)
+		return nil
 	})
-	if err != nil {
-		return err
-	}
-	if *asJSON {
-		return writeJSON(os.Stdout, map[string]any{"dry_run": *dryRun, "results": results})
-	}
-	printBatchResults(results)
-	return nil
 }
 
 func printBatchResults(results []domain.BatchResult) {

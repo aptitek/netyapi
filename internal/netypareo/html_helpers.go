@@ -8,6 +8,23 @@ import (
 	"golang.org/x/net/html"
 )
 
+func parsePolymorphRows[T any](pageHTML string, parseRow func(*html.Node) (T, bool)) (string, []T, error) {
+	doc, err := html.Parse(strings.NewReader(pageHTML))
+	if err != nil {
+		return "", nil, err
+	}
+	csrf := findInputValue(doc, "antiCSRFToken")
+	var rows []T
+	walkNodes(doc, func(n *html.Node) {
+		if n.Type == html.ElementNode && hasClass(n, "table-polymorph-row-inner") {
+			if row, ok := parseRow(n); ok {
+				rows = append(rows, row)
+			}
+		}
+	})
+	return csrf, rows, nil
+}
+
 func parseStudentRow(rowNode *html.Node) (domain.StudentGrade, bool) {
 	var row domain.StudentGrade
 	walkNodes(rowNode, func(n *html.Node) {

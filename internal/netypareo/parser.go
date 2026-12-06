@@ -199,18 +199,5 @@ func ParseCreatedDevoirID(finalURL string) (int, error) {
 
 // ParseNotesForm extracts antiCSRFToken and every student's note slot.
 func ParseNotesForm(pageHTML string) (string, []domain.StudentGrade, error) {
-	doc, err := html.Parse(strings.NewReader(pageHTML))
-	if err != nil {
-		return "", nil, err
-	}
-	csrf := findInputValue(doc, "antiCSRFToken")
-	var rows []domain.StudentGrade
-	walkNodes(doc, func(n *html.Node) {
-		if n.Type == html.ElementNode && hasClass(n, "table-polymorph-row-inner") {
-			if row, ok := parseStudentRow(n); ok {
-				rows = append(rows, row)
-			}
-		}
-	})
-	return csrf, rows, nil
+	return parsePolymorphRows(pageHTML, parseStudentRow)
 }
