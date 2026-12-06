@@ -12,8 +12,6 @@ import (
 	"github.com/aptitek/netyapi/internal/domain"
 )
 
-const formContentType = "application/x-www-form-urlencoded; charset=UTF-8"
-
 // Transport abstracts authenticated HTTP execution (implemented by cdp.Client).
 type Transport interface {
 	Fetch(ctx context.Context, req cdp.Request) (cdp.Response, error)
@@ -79,7 +77,7 @@ func (c *Client) SaveCahierTexte(ctx context.Context, input domain.CahierTexteIn
 		"nom_net_cahier":   {input.Title},
 		"memo_net_cahier":  {input.Content},
 	}
-	resp, err := c.postForm(ctx, "/index.php/pedagogie/cahier-de-textes/ajouter/", form)
+	resp, err := postFormAJAX(ctx, c, "/index.php/pedagogie/cahier-de-textes/ajouter/", form)
 	if err != nil {
 		return 0, err
 	}
@@ -224,8 +222,8 @@ func (c *Client) postForm(ctx context.Context, path string, form url.Values) (cd
 	resp, err := c.transport.Fetch(ctx, cdp.Request{
 		Method:      http.MethodPost,
 		Path:        path,
-		Body:        form.Encode(),
-		ContentType: formContentType,
+		Body:        EncodeFormWindows1252(form),
+		ContentType: formContentTypeWin1252,
 	})
 	if err != nil {
 		return cdp.Response{}, err

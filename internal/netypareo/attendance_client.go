@@ -93,7 +93,7 @@ func postFormAJAX(ctx context.Context, client *Client, path string, form url.Val
 		Method:      http.MethodPost,
 		Path:        path,
 		Body:        form.Encode(),
-		ContentType: formContentType,
+		ContentType: formContentTypeUTF8,
 		AJAX:        true,
 	})
 	if err != nil {
@@ -144,7 +144,7 @@ func RunEmargement(ctx context.Context, client *Client, action domain.Emargement
 		return err
 	}
 	path, form := buildEmargementRequest(action)
-	_, err := client.postForm(ctx, path, form)
+	_, err := postFormAJAX(ctx, client, path, form)
 	return err
 }
 

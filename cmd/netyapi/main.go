@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	appVersion     = "0.3.1"
+	appVersion     = "0.3.2"
 	defaultCDPURL  = "http://127.0.0.1:9222"
 	defaultHost    = "ymag.cloud"
 	defaultBaseURL = "https://ecole-ipssi.ymag.cloud/index.php"
