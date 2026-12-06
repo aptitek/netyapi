@@ -1,0 +1,70 @@
+---
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and Publish Release Binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.24.2"
+
+      - name: Run tests before releasing
+        run: go test -race ./...
+
+      - name: Cross-compile release archives
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          targets=(
+            "linux amd64"
+            "linux arm64"
+            "darwin amd64"
+            "darwin arm64"
+            "windows amd64"
+          )
+          for target in "${targets[@]}"; do
+            read -r goos goarch <<< "$target"
+            bin="netyapi"
+            if [ "$goos" = "windows" ]; then
+              bin="netyapi.exe"
+            fi
+            work="dist/${goos}_${goarch}"
+            mkdir -p "$work"
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -ldflags="-s -w" -o "${work}/${bin}" ./cmd/netyapi
+            if [ "$goos" = "windows" ]; then
+              (cd "$work" && zip -q "../netyapi_${TAG_NAME}_${goos}_${goarch}.zip" "$bin")
+            else
+              tar -C "$work" -czf "dist/netyapi_${TAG_NAME}_${goos}_${goarch}.tar.gz" "$bin"
+            fi
+            rm -rf "$work"
+          done
+          (cd dist && sha256sum netyapi_* > checksums.txt)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          files: |
+            dist/netyapi_*.tar.gz
+            dist/netyapi_*.zip
+            dist/checksums.txt
