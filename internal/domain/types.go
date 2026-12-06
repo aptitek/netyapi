@@ -55,6 +55,7 @@ type EvalPeriod struct {
 	Name      string `json:"nomPeriodeEvaluation"`
 	StartDate string `json:"dateDeb"`
 	EndDate   string `json:"dateFin"`
+	SessionID int    `json:"codeSession,omitempty"`
 }
 
 // Subject represents a subject/matière linked to a group and period.

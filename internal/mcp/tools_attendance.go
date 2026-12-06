@@ -113,11 +113,6 @@ func handleSaveAppreciations(client *netypareo.Client) ToolHandler {
 		in := domain.AppreciationSaveInput{
 			GroupID: p.GroupID, PeriodID: p.PeriodID, SubjectID: p.SubjectID, Entries: p.Entries,
 		}
-		csrf, _, err := netypareo.LoadAppreciations(ctx, client, in)
-		if err != nil {
-			return nil, err
-		}
-		in.CSRFToken = csrf
 		return map[string]any{"saved": len(p.Entries)}, netypareo.SaveAppreciations(ctx, client, in)
 	})
 }

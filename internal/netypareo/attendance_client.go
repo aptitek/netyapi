@@ -3,10 +3,13 @@ package netypareo
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/aptitek/netyapi/internal/cdp"
 	"github.com/aptitek/netyapi/internal/domain"
 	"github.com/aptitek/netyapi/internal/ical"
 )
@@ -19,19 +22,21 @@ type ICSExportQuery struct {
 	CalName  string
 }
 
-// LoadAppreciations fetches the subject appreciation table for a group, period, and subject.
+// LoadAppreciations fetches the subject appreciation JSON table for a group, period, and subject.
 func LoadAppreciations(
 	ctx context.Context,
 	client *Client,
 	input domain.AppreciationSaveInput,
 ) (string, []domain.AppreciationRow, error) {
+	sessionID := resolveAppreciationSession(ctx, client, input)
 	form := url.Values{
 		"codeRessource":         {strconv.Itoa(input.GroupID)},
 		"typeRessource":         {strconv.Itoa(domain.TypeGroupe)},
 		"codePeriodeEvaluation": {strconv.Itoa(input.PeriodID)},
 		"codeMatiere":           {strconv.Itoa(input.SubjectID)},
+		"codeSession":           {strconv.Itoa(sessionID)},
 	}
-	resp, err := client.postForm(ctx, "/index.php/evaluation/appreciations-matiere/tableau/", form)
+	resp, err := postFormAJAX(ctx, client, "/index.php/evaluation/appreciations-matiere/tableau/", form)
 	if err != nil {
 		return "", nil, err
 	}
@@ -40,20 +45,64 @@ func LoadAppreciations(
 
 // SaveAppreciations submits subject appreciations via POST /evaluation/appreciations-matiere/save/.
 func SaveAppreciations(ctx context.Context, client *Client, input domain.AppreciationSaveInput) error {
+	sessionID := resolveAppreciationSession(ctx, client, input)
 	form := url.Values{
-		"codeRessource":         {strconv.Itoa(input.GroupID)},
-		"typeRessource":         {strconv.Itoa(domain.TypeGroupe)},
 		"codePeriodeEvaluation": {strconv.Itoa(input.PeriodID)},
 		"codeMatiere":           {strconv.Itoa(input.SubjectID)},
-	}
-	if input.CSRFToken != "" {
-		form.Set("antiCSRFToken", input.CSRFToken)
+		"codeSession":           {strconv.Itoa(sessionID)},
 	}
 	for field, text := range input.Entries {
-		form.Set(field, text)
+		form.Set(normalizeAppreciationField(field), text)
 	}
-	_, err := client.postForm(ctx, "/index.php/evaluation/appreciations-matiere/save/", form)
-	return err
+	resp, err := postFormAJAX(ctx, client, "/index.php/evaluation/appreciations-matiere/save/", form)
+	if err != nil {
+		return err
+	}
+	return ParseAppreciationSaveResponse(resp.Body)
+}
+
+func resolveAppreciationSession(ctx context.Context, client *Client, input domain.AppreciationSaveInput) int {
+	if input.SessionID != 0 {
+		return input.SessionID
+	}
+	periods, err := client.ListPeriods(ctx, input.GroupID)
+	if err != nil {
+		return -1
+	}
+	for _, p := range periods {
+		if p.Code == input.PeriodID && p.SessionID != 0 {
+			return p.SessionID
+		}
+	}
+	return -1
+}
+
+func normalizeAppreciationField(field string) string {
+	trimmed := strings.TrimSpace(field)
+	if strings.HasPrefix(trimmed, "appreciation[") {
+		return trimmed
+	}
+	if _, err := strconv.Atoi(trimmed); err == nil {
+		return fmt.Sprintf("appreciation[%s]", trimmed)
+	}
+	return trimmed
+}
+
+func postFormAJAX(ctx context.Context, client *Client, path string, form url.Values) (cdp.Response, error) {
+	resp, err := client.transport.Fetch(ctx, cdp.Request{
+		Method:      http.MethodPost,
+		Path:        path,
+		Body:        form.Encode(),
+		ContentType: formContentType,
+		AJAX:        true,
+	})
+	if err != nil {
+		return cdp.Response{}, err
+	}
+	if resp.Status >= 400 {
+		return cdp.Response{}, fmt.Errorf("POST %s: HTTP %d", path, resp.Status)
+	}
+	return resp, nil
 }
 
 // LoadAppel fetches the attendance roll-call page for a session.

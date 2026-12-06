@@ -3,22 +3,23 @@ package netypareo
 import "testing"
 
 func TestParseAppreciationTable(t *testing.T) {
-	raw := `<form><input name="antiCSRFToken" value="csrfA"/>
-		<div class="table-polymorph-row-inner">
-			<a data-code-apprenant="600001">DUPONT Alice</a>
-			<textarea name="appreciations[75001]">Tres bon travail</textarea>
-		</div>
-	</form>`
+	raw := `{"status":"success","data":{"moyenneGenerale":"15,75","listeApprenants":[{"isModifiable":true,"apprenant":{"code":600001,"nomPrenom":"DUPONT Alice"},"inscription":{"code":75001},"statut":{"nom":""},"moyenne":{"formattedValue":"16,50","rang":"1er","appreciation":"Tres bon travail"}}]}}`
 
-	csrf, rows, err := ParseAppreciationTable(raw)
+	_, rows, err := ParseAppreciationTable(raw)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if csrf != "csrfA" || len(rows) != 1 {
-		t.Fatalf("unexpected result: csrf=%q rows=%+v", csrf, rows)
+	if len(rows) != 1 {
+		t.Fatalf("expected 1 row, got %+v", rows)
 	}
-	if rows[0].StudentID != 600001 || rows[0].FieldName != "appreciations[75001]" || rows[0].Appreciation != "Tres bon travail" {
+	if rows[0].StudentID != 600001 || rows[0].InscriptionID != 75001 || rows[0].FieldName != "appreciation[75001]" || rows[0].Appreciation != "Tres bon travail" {
 		t.Fatalf("unexpected row: %+v", rows[0])
+	}
+	if err := ParseAppreciationSaveResponse(`{"status":"success"}`); err != nil {
+		t.Fatalf("expected success save response, got %v", err)
+	}
+	if err := ParseAppreciationSaveResponse(`{"status":"error"}`); err == nil {
+		t.Fatal("expected error for non-success save status")
 	}
 }
 

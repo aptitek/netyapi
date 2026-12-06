@@ -11,8 +11,9 @@ import (
 
 func newAttendanceStubClient() *Client {
 	routes := map[string]cdp.Response{
-		"/appreciations-matiere/tableau/": {Status: 200, Body: `<div class="table-polymorph-row-inner"><a data-code-apprenant="600001">DUPONT Alice</a><textarea name="app[1]">Bien</textarea></div>`},
-		"/appreciations-matiere/save/":    {Status: 200, Body: `{"status":"ok"}`},
+		"/periode-ressource/lister/":      {Status: 200, Body: `{"PERIODES_DISPONIBLES":[{"codePeriodeEvaluation":25,"periodiciteEvaluation":{"codeSession":8}}],"PERIODES_VERROUILLEES":[],"PERIODES_INVALIDES":[]}`},
+		"/appreciations-matiere/tableau/": {Status: 200, Body: `{"status":"success","data":{"listeApprenants":[{"isModifiable":true,"apprenant":{"code":600001,"nomPrenom":"DUPONT Alice"},"inscription":{"code":75001},"moyenne":{"formattedValue":"16,00","appreciation":"Bien"}}]}}`},
+		"/appreciations-matiere/save/":    {Status: 200, Body: `{"status":"success"}`},
 		"/appel/saisir/planning/300001/":  {Status: 200, Body: `<input name="antiCSRFToken" value="tokA"/><div class="table-polymorph-row-inner"><div data-code-apprenant="600001" data-nom-apprenant="DUPONT Alice" data-button-appel-is-absent="0"></div></div>`},
 		"/appel/valider/planning/":        {Status: 200},
 		"/emargement/absence/":            {Status: 200},

@@ -135,12 +135,36 @@ func ParseDevoirEditPage(pageHTML string) (string, []domain.Group, []domain.Eval
 	return csrf, groups, evalTypes, nil
 }
 
+type rawPeriod struct {
+	Code       int    `json:"codePeriodeEvaluation"`
+	Name       string `json:"nomPeriodeEvaluation"`
+	StartDate  string `json:"dateDeb"`
+	EndDate    string `json:"dateFin"`
+	Periodicite *struct {
+		CodeSession int `json:"codeSession"`
+	} `json:"periodiciteEvaluation"`
+}
+
+func (r rawPeriod) toDomain() domain.EvalPeriod {
+	sid := 0
+	if r.Periodicite != nil {
+		sid = r.Periodicite.CodeSession
+	}
+	return domain.EvalPeriod{
+		Code:      r.Code,
+		Name:      r.Name,
+		StartDate: r.StartDate,
+		EndDate:   r.EndDate,
+		SessionID: sid,
+	}
+}
+
 // ParsePeriods parses /evaluation/devoir/periode-ressource/lister/... keeping only valid open periods.
 func ParsePeriods(rawJSON string) ([]domain.EvalPeriod, error) {
 	var payload struct {
-		Available []domain.EvalPeriod `json:"PERIODES_DISPONIBLES"`
-		Locked    []domain.EvalPeriod `json:"PERIODES_VERROUILLEES"`
-		Invalid   []domain.EvalPeriod `json:"PERIODES_INVALIDES"`
+		Available []rawPeriod `json:"PERIODES_DISPONIBLES"`
+		Locked    []rawPeriod `json:"PERIODES_VERROUILLEES"`
+		Invalid   []rawPeriod `json:"PERIODES_INVALIDES"`
 	}
 	if err := json.Unmarshal([]byte(rawJSON), &payload); err != nil {
 		return nil, fmt.Errorf("decodage periodes: %w", err)
@@ -155,11 +179,15 @@ func ParsePeriods(rawJSON string) ([]domain.EvalPeriod, error) {
 	var valid []domain.EvalPeriod
 	for _, p := range payload.Available {
 		if !blocked[p.Code] {
-			valid = append(valid, p)
+			valid = append(valid, p.toDomain())
 		}
 	}
 	if len(valid) == 0 {
-		return payload.Available, nil
+		out := make([]domain.EvalPeriod, 0, len(payload.Available))
+		for _, p := range payload.Available {
+			out = append(out, p.toDomain())
+		}
+		return out, nil
 	}
 	return valid, nil
 }

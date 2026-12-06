@@ -12,10 +12,15 @@ const (
 
 // AppreciationRow represents one student's subject appreciation slot.
 type AppreciationRow struct {
-	StudentID    int    `json:"student_id"`
-	StudentName  string `json:"student_name"`
-	FieldName    string `json:"field_name"`
-	Appreciation string `json:"appreciation"`
+	StudentID     int    `json:"student_id"`
+	InscriptionID int    `json:"inscription_id"`
+	StudentName   string `json:"student_name"`
+	Average       string `json:"average,omitempty"`
+	Rank          string `json:"rank,omitempty"`
+	Status        string `json:"status,omitempty"`
+	Modifiable    bool   `json:"modifiable"`
+	FieldName     string `json:"field_name"`
+	Appreciation  string `json:"appreciation"`
 }
 
 // AppreciationSaveInput holds fields required to save subject appreciations.
@@ -23,6 +28,7 @@ type AppreciationSaveInput struct {
 	GroupID   int
 	PeriodID  int
 	SubjectID int
+	SessionID int
 	CSRFToken string
 	Entries   map[string]string
 }
