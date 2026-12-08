@@ -241,3 +241,29 @@ Documentation technique des routes HTTP/AJAX de l'espace **Formateur** (`personn
 ## Export planning vers iCalendar (`.ics`)
 
 `netyapi` génère un fichier **RFC 5545** (`.ics`, fuseau `Europe/Paris`) à partir des séances récupérées via `/planning/datepicker/infos/...` et `/planning/jour/ajax/...` (`netyapi ics --out planning.ics` ou outil MCP `netypareo_export_planning_ics`).
+
+## Documents de séquence dans le cahier de textes
+
+Un cahier de textes enregistré (`code_net_cahier`) dispose d'un espace GED dédié (`FileSystemContextCdtListeDocs`, répertoire `88330` « progression séance ») ainsi que d'une modale de recopie des documents de séquence.
+
+### Contexte de signature (`fsParams`)
+
+- **Route** : `GET /pedagogie/cahier-de-textes/saisir/{codeSeance}/{codeNetCahier}/`
+- Extrait la variable inline `currentFsParams` (signature bcrypt régénérée à chaque requête).
+
+### Lister les documents d'un cahier de textes
+
+- **Route** : `POST /document/liste/1/` (`X-Requested-With: XMLHttpRequest`)
+- **Champs** : `explorerId=cdt-document-{codeNetCahier}`, `fsParams={currentFsParams}`, `path=`, `showFileMenu=1`.
+- Renvoie le tableau HTML des fichiers joints (liens `/document/telecharger/?fsParams=...&file={fileToken}`) ainsi que `directoryPath` (`"88330"`) et un `fsParams` rafraîchi.
+
+### Téléverser ou supprimer un document
+
+- **Téléversement** : `POST /document/televerser/` (`multipart/form-data`, `X-Requested-With: XMLHttpRequest`, taille max `5 MiB`) avec `fsParams`, `path` (`88330`) et `file`.
+  - Réponse JSON : `{"status":"success","errors":[],"filesMetadata":[{"fileResourceId":...,"name":"...","mimeType":"..."}]}`.
+- **Suppression** : `GET /document/supprimer/?fsParams={fsParams}&file={fileToken}` (`X-Requested-With: XMLHttpRequest`, avec un couple `fsParams` + `fileToken` issu du même appel `/document/liste/1/`).
+
+### Recopier des documents de séquence
+
+- **Modale** (`@modaleDocumentsSequence`) : `GET /pedagogie/cahier-de-textes/modale-docs-sequence/{codeNetCahier}/?fsParams={fsParams}` (`X-Requested-With: XMLHttpRequest`).
+- Liste les cases à cocher `.js-chkbx-docs` des séquences abordées ; la soumission du `<form>` en AJAX recopie les documents sélectionnés dans le cahier de textes.

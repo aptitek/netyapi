@@ -13,6 +13,15 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+// FileUpload describes a multipart file upload executed via FormData inside Chrome.
+type FileUpload struct {
+	FieldName  string            `json:"fieldName"`
+	FileName   string            `json:"fileName"`
+	MimeType   string            `json:"mimeType"`
+	Base64Data string            `json:"base64Data"`
+	FormFields map[string]string `json:"formFields,omitempty"`
+}
+
 // Request describes an HTTP request executed inside the authenticated Chrome tab.
 type Request struct {
 	Method      string            `json:"method"`
@@ -21,6 +30,7 @@ type Request struct {
 	ContentType string            `json:"contentType"`
 	AJAX        bool              `json:"ajax"`
 	Headers     map[string]string `json:"headers,omitempty"`
+	File        *FileUpload       `json:"file,omitempty"`
 }
 
 // Response is the decoded response returned by the browser fetch().
@@ -191,9 +201,20 @@ func buildFetchExpression(reqJSON string) string {
 		const cfg = %s;
 		const headers = Object.assign({}, cfg.headers || {});
 		if (cfg.ajax) headers["X-Requested-With"] = "XMLHttpRequest";
-		if (cfg.contentType) headers["Content-Type"] = cfg.contentType;
 		const init = { method: cfg.method, credentials: "same-origin", headers };
-		if (cfg.body) init.body = cfg.body;
+		if (cfg.file) {
+			const fd = new FormData();
+			for (const [k, v] of Object.entries(cfg.file.formFields || {})) fd.append(k, v);
+			const bin = atob(cfg.file.base64Data);
+			const bytes = new Uint8Array(bin.length);
+			for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+			const blob = new Blob([bytes], { type: cfg.file.mimeType || "application/octet-stream" });
+			fd.append(cfg.file.fieldName || "file", blob, cfg.file.fileName);
+			init.body = fd;
+		} else {
+			if (cfg.contentType) headers["Content-Type"] = cfg.contentType;
+			if (cfg.body) init.body = cfg.body;
+		}
 		const res = await fetch(cfg.path, init);
 		const buf = await res.arrayBuffer();
 		const ct = res.headers.get("content-type") || "";

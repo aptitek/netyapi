@@ -38,3 +38,10 @@ Use this skill when the user wants to inspect their NetYParéo teaching schedule
 - **Appel (roll call)**: Call `netypareo_get_appel` to inspect enrolled students, then `netypareo_submit_appel` after confirmation.
 - **Emargement**: Use `netypareo_emargement` (`absent`, `remove-absent`, `retard`, `remove-retard`, `sign`, `cancel`).
 - **Planning to `.ics`**: Call `netypareo_export_planning_ics` (or `netyapi ics --out planning.ics`).
+
+### Cahier de textes Documents & Sequence Documents
+
+- **List attached documents**: `netypareo_list_cahier_documents` (or `netyapi cdt-docs --seance <id> --cahier <id> --json`).
+- **Upload a local file (`<= 5 MiB`)**: `netypareo_upload_cahier_document` (or `netyapi cdt-docs --seance <id> --cahier <id> --upload file.pdf --json`).
+- **Delete an attached document**: `netypareo_delete_cahier_document` with `file_token`.
+- **List or copy sequence documents**: `netypareo_sequence_documents` (or `netyapi cdt-docs --seance <id> --cahier <id> --seq-list` / `--seq-copy <v1,v2>`).

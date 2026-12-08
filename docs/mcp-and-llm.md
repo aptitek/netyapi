@@ -59,6 +59,10 @@ Ajoutez la configuration suivante dans votre client MCP (Claude Desktop, Cursor,
 | `netypareo_submit_appel` | Valide l'appel d'une séance avec la liste des absents |
 | `netypareo_emargement` | Pilote l'émargement dématérialisé (`absent`, `retard`, `sign`, `cancel`) |
 | `netypareo_export_planning_ics` | Exporte le planning formateur au format iCalendar (`.ics` RFC 5545) |
+| `netypareo_list_cahier_documents` | Liste les documents joints d'un cahier de textes (`session_id`, `cahier_id`) |
+| `netypareo_upload_cahier_document` | Téléverse un fichier local (`<= 5 MiB`) dans un cahier de textes |
+| `netypareo_delete_cahier_document` | Supprime un document d'un cahier de textes via son `file_token` |
+| `netypareo_sequence_documents` | Liste ou recopie les documents de séquence liés à un cahier de textes |
 
 ## Mode CLI structuré pour agents (`--json` & `schema`)
 

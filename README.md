@@ -6,9 +6,10 @@ Assistant formateur pour **NetYParéo** (`ymag.cloud`) écrit en **Go** : interf
 
 - **TUI Charm interactif** (`netyapi tui`) : navigation par onglets pour consulter vos séances, remplir le cahier de textes, créer des devoirs et importer des notes CSV.
 - **Import CSV multi-classes & multi-devoirs** (`netyapi import-csv`) : détection automatique `,`/`;`, gestion des accents et noms inversés, mode simulation (`--dry-run`) et création automatique des devoirs manquants (`--create-missing`).
+- **Documents de séquence & cahier de textes** (`netyapi cdt-docs`) : lister, téléverser (`<= 5 MiB`), supprimer des documents joints et recopier les documents de séquence.
 - **Appréciations, Appels, Émargement & Export `.ics`** : `netyapi appreciations`, `netyapi appel`, `netyapi emargement`, `netyapi ics --out planning.ics`.
 - **Connexion propre via Chrome CDP** (`netyapi chrome`) : l'authentification (et Cloudflare / 2FA éventuel) se fait normalement dans votre navigateur visible, sans aucun contournement anti-bot.
-- **Serveur MCP & CLI LLM-friendly** : `netyapi mcp` (14 outils JSON-RPC 2.0 sur `stdio`), `netyapi schema`, `netyapi prompt`, et flag `--json` sur toutes les commandes.
+- **Serveur MCP & CLI LLM-friendly** : `netyapi mcp` (18 outils JSON-RPC 2.0 sur `stdio`), `netyapi schema`, `netyapi prompt`, et flag `--json` sur toutes les commandes.
 - **Plugin Antigravity natif** (`.agents/plugins/netyapi/`) : manifeste `plugin.json`, `mcp_config.json`, skill `skills/netyapi/SKILL.md` et règle `rules/netypareo.md`.
 
 ## Installation rapide
@@ -16,7 +17,7 @@ Assistant formateur pour **NetYParéo** (`ymag.cloud`) écrit en **Go** : interf
 ### Via `mise` (recommandé)
 
 ```bash
-mise use -g github:aptitek/netyapi@0.3.0
+mise use -g github:aptitek/netyapi@0.4.0
 ```
 
 ### Plugin Antigravity

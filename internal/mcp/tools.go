@@ -23,6 +23,7 @@ func RegisterNetYpareoTools(srv *Server, client *netypareo.Client) {
 	srv.Register(defGetDevoirNotes(), handleGetDevoirNotes(client))
 	srv.Register(defImportCSV(), handleImportCSV(client))
 	registerAttendanceTools(srv, client)
+	registerDocumentTools(srv, client)
 }
 
 func jsonToolHandler[P any](fn func(ctx context.Context, params P) (any, error)) ToolHandler {

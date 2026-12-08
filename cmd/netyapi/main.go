@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	appVersion     = "0.3.2"
+	appVersion     = "0.4.0"
 	defaultCDPURL  = "http://127.0.0.1:9222"
 	defaultHost    = "ymag.cloud"
 	defaultBaseURL = "https://ecole-ipssi.ymag.cloud/index.php"
@@ -44,6 +44,7 @@ func run(args []string) error {
 		"groups":        runGroups,
 		"devoirs":       runDevoirs,
 		"cdt":           runCDT,
+		"cdt-docs":      runCDTDocs,
 		"devoir":        runDevoir,
 		"import-csv":    runImportCSV,
 		"appreciations": runAppreciations,
@@ -112,6 +113,7 @@ func runSchema(_ []string) error {
 			"tui", "chrome", "mcp", "schema", "prompt [--target antigravity|claude|cursor|generic] [--json]",
 			"sessions --json", "groups --json", "devoirs --json",
 			"cdt --seance <id> --title <t> --content <c> [--json]",
+			"cdt-docs --seance <id> --cahier <id> [--upload <file>|--delete <token>|--seq-list|--seq-copy <v1,v2>] [--json]",
 			"devoir --group <id> --period <id> --subject <id> --theme <t> --date <JJ/MM/AAAA> [--json]",
 			"import-csv [--dry-run] [--create-missing] [--json] <file.csv>",
 			"appreciations --group <id> --period <id> --subject <id> [--set <field=text>] [--json]",
@@ -189,6 +191,6 @@ func writeJSON(w *os.File, payload any) error {
 }
 
 func printUsage() {
-	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|prompt|sessions|groups|devoirs|cdt|devoir|import-csv|appreciations|appel|emargement|ics> [options]")
+	fmt.Println("Usage: netyapi <tui|chrome|mcp|schema|prompt|sessions|groups|devoirs|cdt|cdt-docs|devoir|import-csv|appreciations|appel|emargement|ics> [options]")
 	fmt.Println("Tip for LLM agents: run 'netyapi prompt' for an install prompt, 'netyapi schema' for JSON schemas, or 'netyapi mcp' over stdio.")
 }
