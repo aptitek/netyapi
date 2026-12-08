@@ -16,6 +16,10 @@ func newDocumentsStubClient(t *testing.T) *Client {
 	return NewClient(&stubTransport{
 		handler: func(req cdp.Request) (cdp.Response, error) {
 			switch {
+			case strings.Contains(req.Path, "/personnel/accueil"):
+				return cdp.Response{Status: 200, Body: `var codeRessource = 689986;`}, nil
+			case strings.Contains(req.Path, "/planning/seance/cahier-de-textes/"):
+				return cdp.Response{Status: 200, Body: `<div class="js-net-cahier"><div class="category-header-title">Cours</div><a href="/index.php/pedagogie/cahier-de-textes/saisir/300001/500001/">Modifier</a></div>`}, nil
 			case strings.Contains(req.Path, "/cahier-de-textes/saisir/"):
 				return cdp.Response{Status: 200, Body: `var currentFsParams = 'fs123';`}, nil
 			case strings.Contains(req.Path, "/document/liste/1/"):
@@ -68,5 +72,9 @@ func TestListAndCopySequenceDocumentsFlow(t *testing.T) {
 	copied, err := CopySequenceDocuments(context.Background(), client, ref, []string{"42"})
 	if err != nil || copied != 1 {
 		t.Fatalf("expected 1 copied sequence doc, got %d (err=%v)", copied, err)
+	}
+	autoDocs, err := ListCahierDocuments(context.Background(), client, domain.CahierRef{SessionID: 300001})
+	if err != nil || len(autoDocs) != 1 || autoDocs[0].FileToken != "tok99" {
+		t.Fatalf("expected auto-resolved docs list, got %+v (err=%v)", autoDocs, err)
 	}
 }

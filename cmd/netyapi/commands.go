@@ -31,25 +31,65 @@ func emitResult(asJSON bool, payload any, humanMsg string) error {
 	return nil
 }
 
-func runCDT(args []string) error {
-	fs := flag.NewFlagSet("cdt", flag.ContinueOnError)
+type cdtFlags struct {
+	input   domain.CahierTexteInput
+	getOnly bool
+	asJSON  bool
+}
+
+func runFlagCommand(
+	name string,
+	args []string,
+	timeout time.Duration,
+	bind func(*flag.FlagSet) func(context.Context, *netypareo.Client) error,
+) error {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	cdpURL := fs.String("cdp", envOrDefault("NETYAPI_CDP_URL", defaultCDPURL), "URL Chrome CDP")
-	seance := fs.Int("seance", 0, "codeSeance")
-	title := fs.String("title", "", "Titre du cahier de textes")
-	content := fs.String("content", "", "Contenu du cahier de textes")
-	asJSON := fs.Bool("json", false, "Sortie JSON structuree")
+	execFn := bind(fs)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	return runWithClient(*cdpURL, 15*time.Second, func(ctx context.Context, client *netypareo.Client) error {
-		id, err := client.SaveCahierTexte(ctx, domain.CahierTexteInput{
-			SessionID: *seance, Title: *title, Content: *content,
-		})
-		if err != nil {
-			return err
+	return runWithClient(*cdpURL, timeout, execFn)
+}
+
+func runCDT(args []string) error {
+	var opts cdtFlags
+	return runFlagCommand("cdt", args, 15*time.Second, func(fs *flag.FlagSet) func(context.Context, *netypareo.Client) error {
+		fs.IntVar(&opts.input.SessionID, "seance", 0, "codeSeance")
+		fs.IntVar(&opts.input.CahierID, "cahier", 0, "code_net_cahier existant (optionnel pour mise a jour)")
+		fs.BoolVar(&opts.getOnly, "get", false, "Lire les cahiers de textes existants de la seance")
+		fs.StringVar(&opts.input.Title, "title", "", "Titre du cahier de textes")
+		fs.StringVar(&opts.input.Content, "content", "", "Contenu du cahier de textes")
+		fs.BoolVar(&opts.asJSON, "json", false, "Sortie JSON structuree")
+		return func(ctx context.Context, client *netypareo.Client) error {
+			return executeCDT(ctx, client, opts)
 		}
-		return emitResult(*asJSON, map[string]int{"code_net_cahier": id}, fmt.Sprintf("Cahier de textes enregistre: code_net_cahier=%d", id))
 	})
+}
+
+func executeCDT(ctx context.Context, client *netypareo.Client, opts cdtFlags) error {
+	if opts.getOnly {
+		return printSessionCahiers(ctx, client, opts.input.SessionID, opts.asJSON)
+	}
+	id, err := client.SaveCahierTexte(ctx, opts.input)
+	if err != nil {
+		return err
+	}
+	return emitResult(opts.asJSON, map[string]int{"code_net_cahier": id}, fmt.Sprintf("Cahier de textes enregistre: code_net_cahier=%d", id))
+}
+
+func printSessionCahiers(ctx context.Context, client *netypareo.Client, sessionID int, asJSON bool) error {
+	cahiers, err := netypareo.ListSessionCahiers(ctx, client, sessionID)
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		return writeJSON(os.Stdout, map[string]any{"session_id": sessionID, "cahiers": cahiers})
+	}
+	for _, c := range cahiers {
+		fmt.Printf("#%d  %s\n", c.CahierID, c.Title)
+	}
+	return nil
 }
 
 func runDevoir(args []string) error {

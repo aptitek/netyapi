@@ -46,6 +46,7 @@ Ajoutez la configuration suivante dans votre client MCP (Claude Desktop, Cursor,
 | Outil | Description |
 | :--- | :--- |
 | `netypareo_list_sessions` | Liste les séances du formateur sur une plage de dates (`from`, `to`, `limit`) |
+| `netypareo_get_cahier` | Lit les cahiers de textes existants d'un `session_id` (`cahier_id`, `title`, `content_html`) |
 | `netypareo_save_cahier_texte` | Crée ou met à jour un cahier de textes pour un `session_id` |
 | `netypareo_list_groups` | Liste les classes/groupes et types d'évaluation du formateur |
 | `netypareo_list_periods_subjects` | Liste les périodes ouvertes et matières d'un `group_id` |
@@ -59,10 +60,10 @@ Ajoutez la configuration suivante dans votre client MCP (Claude Desktop, Cursor,
 | `netypareo_submit_appel` | Valide l'appel d'une séance avec la liste des absents |
 | `netypareo_emargement` | Pilote l'émargement dématérialisé (`absent`, `retard`, `sign`, `cancel`) |
 | `netypareo_export_planning_ics` | Exporte le planning formateur au format iCalendar (`.ics` RFC 5545) |
-| `netypareo_list_cahier_documents` | Liste les documents joints d'un cahier de textes (`session_id`, `cahier_id`) |
-| `netypareo_upload_cahier_document` | Téléverse un fichier local (`<= 5 MiB`) dans un cahier de textes |
-| `netypareo_delete_cahier_document` | Supprime un document d'un cahier de textes via son `file_token` |
-| `netypareo_sequence_documents` | Liste ou recopie les documents de séquence liés à un cahier de textes |
+| `netypareo_list_cahier_documents` | Liste les documents joints d'un cahier de textes (`session_id`, `cahier_id` optionnel) |
+| `netypareo_upload_cahier_document` | Téléverse un fichier local (`<= 5 MiB`) dans un cahier de textes (`cahier_id` optionnel) |
+| `netypareo_delete_cahier_document` | Supprime un document d'un cahier de textes via son `file_token` (`cahier_id` optionnel) |
+| `netypareo_sequence_documents` | Liste ou recopie les documents de séquence liés à un cahier de textes (`cahier_id` optionnel) |
 
 ## Mode CLI structuré pour agents (`--json` & `schema`)
 

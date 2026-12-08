@@ -17,7 +17,7 @@ Assistant formateur pour **NetYParéo** (`ymag.cloud`) écrit en **Go** : interf
 ### Via `mise` (recommandé)
 
 ```bash
-mise use -g github:aptitek/netyapi@0.4.0
+mise use -g github:aptitek/netyapi@0.4.1
 ```
 
 ### Plugin Antigravity

@@ -16,20 +16,21 @@ import (
 )
 
 func loadCahierFSContext(ctx context.Context, client *Client, ref domain.CahierRef) (string, string, string, error) {
-	if err := domain.ValidateCahierRef(ref); err != nil {
+	resolved, err := ResolveCahierRef(ctx, client, ref)
+	if err != nil {
 		return "", "", "", err
 	}
-	pagePath := fmt.Sprintf("/index.php/pedagogie/cahier-de-textes/saisir/%d/%d/", ref.SessionID, ref.CahierID)
+	pagePath := fmt.Sprintf("/index.php/pedagogie/cahier-de-textes/saisir/%d/%d/", resolved.SessionID, resolved.CahierID)
 	pageResp, err := client.get(ctx, pagePath, false)
 	if err != nil {
 		return "", "", "", err
 	}
 	fsParams, defaultDir := ParseCahierFSContext(pageResp.Body)
 	if fsParams == "" {
-		return "", "", "", fmt.Errorf("fsParams introuvable sur le cahier #%d", ref.CahierID)
+		return "", "", "", fmt.Errorf("fsParams introuvable sur le cahier #%d", resolved.CahierID)
 	}
 	form := url.Values{
-		"explorerId":   {fmt.Sprintf("cdt-document-%d", ref.CahierID)},
+		"explorerId":   {fmt.Sprintf("cdt-document-%d", resolved.CahierID)},
 		"fsParams":     {fsParams},
 		"path":         {""},
 		"showFileMenu": {"1"},
@@ -154,12 +155,16 @@ func CopySequenceDocuments(ctx context.Context, client *Client, ref domain.Cahie
 }
 
 func loadSequenceDocsModal(ctx context.Context, client *Client, ref domain.CahierRef) (string, []domain.SequenceDocument, error) {
-	fsParams, _, _, err := loadCahierFSContext(ctx, client, ref)
+	resolved, err := ResolveCahierRef(ctx, client, ref)
+	if err != nil {
+		return "", nil, err
+	}
+	fsParams, _, _, err := loadCahierFSContext(ctx, client, resolved)
 	if err != nil {
 		return "", nil, err
 	}
 	path := fmt.Sprintf("/index.php/pedagogie/cahier-de-textes/modale-docs-sequence/%d/?fsParams=%s",
-		ref.CahierID, url.QueryEscape(fsParams))
+		resolved.CahierID, url.QueryEscape(fsParams))
 	resp, err := client.get(ctx, path, true)
 	if err != nil {
 		return "", nil, err

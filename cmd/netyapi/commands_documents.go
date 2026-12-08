@@ -22,32 +22,27 @@ type cdtDocFlags struct {
 }
 
 func runCDTDocs(args []string) error {
-	fs := flag.NewFlagSet("cdt-docs", flag.ContinueOnError)
-	cdpURL := fs.String("cdp", envOrDefault("NETYAPI_CDP_URL", defaultCDPURL), "URL Chrome CDP")
-	seance := fs.Int("seance", 0, "codeSeance")
-	cahier := fs.Int("cahier", 0, "code_net_cahier")
-	uploadPath := fs.String("upload", "", "Fichier local a televerser (<= 5 MiB)")
-	deleteTok := fs.String("delete", "", "file_token du document a supprimer")
-	seqList := fs.Bool("seq-list", false, "Lister les documents de sequence disponibles")
-	seqCopy := fs.String("seq-copy", "", "Valeurs CSV des documents de sequence a recopier")
-	asJSON := fs.Bool("json", false, "Sortie JSON structuree")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	opts := cdtDocFlags{
-		ref:        domain.CahierRef{SessionID: *seance, CahierID: *cahier},
-		uploadPath: *uploadPath,
-		deleteTok:  *deleteTok,
-		seqList:    *seqList,
-		seqCopy:    *seqCopy,
-		asJSON:     *asJSON,
-	}
-	return runWithClient(*cdpURL, 30*time.Second, func(ctx context.Context, client *netypareo.Client) error {
-		return executeCDTDocs(ctx, client, opts)
+	var opts cdtDocFlags
+	return runFlagCommand("cdt-docs", args, 30*time.Second, func(fs *flag.FlagSet) func(context.Context, *netypareo.Client) error {
+		fs.IntVar(&opts.ref.SessionID, "seance", 0, "codeSeance")
+		fs.IntVar(&opts.ref.CahierID, "cahier", 0, "code_net_cahier (optionnel: auto-resolu si unique)")
+		fs.StringVar(&opts.uploadPath, "upload", "", "Fichier local a televerser (<= 5 MiB)")
+		fs.StringVar(&opts.deleteTok, "delete", "", "file_token du document a supprimer")
+		fs.BoolVar(&opts.seqList, "seq-list", false, "Lister les documents de sequence disponibles")
+		fs.StringVar(&opts.seqCopy, "seq-copy", "", "Valeurs CSV des documents de sequence a recopier")
+		fs.BoolVar(&opts.asJSON, "json", false, "Sortie JSON structuree")
+		return func(ctx context.Context, client *netypareo.Client) error {
+			return executeCDTDocs(ctx, client, opts)
+		}
 	})
 }
 
 func executeCDTDocs(ctx context.Context, client *netypareo.Client, opts cdtDocFlags) error {
+	resolved, err := netypareo.ResolveCahierRef(ctx, client, opts.ref)
+	if err != nil {
+		return err
+	}
+	opts.ref = resolved
 	if opts.uploadPath != "" {
 		res, err := netypareo.UploadCahierDocument(ctx, client, opts.ref, opts.uploadPath)
 		if err != nil {

@@ -36,7 +36,7 @@ func TestRegisterNetYpareoToolsAndDispatch(t *testing.T) {
 		fakeTransport{},
 		`{"name":"netypareo_save_cahier_texte","arguments":{"session_id":300001,"title":"T","content":"C"}}`,
 	)
-	if err != nil || count != 18 || !strings.Contains(out, "500001") {
+	if err != nil || count != 19 || !strings.Contains(out, "500001") {
 		t.Fatalf("unexpected tool dispatch: count=%d out=%s err=%v", count, out, err)
 	}
 }

@@ -28,7 +28,7 @@ func TestAttendanceAndICSMCPTools(t *testing.T) {
 		attendanceFakeTransport{},
 		`{"name":"netypareo_export_planning_ics","arguments":{"from":"01-09-2026","to":"30-06-2027"}}`,
 	)
-	if err != nil || count != 18 || !strings.Contains(out, "BEGIN:VCALENDAR") {
-		t.Fatalf("expected VCALENDAR with 18 tools, got count=%d out=%s err=%v", count, out, err)
+	if err != nil || count != 19 || !strings.Contains(out, "BEGIN:VCALENDAR") {
+		t.Fatalf("expected VCALENDAR with 19 tools, got count=%d out=%s err=%v", count, out, err)
 	}
 }

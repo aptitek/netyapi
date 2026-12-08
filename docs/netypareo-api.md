@@ -88,6 +88,15 @@ Documentation technique des routes HTTP/AJAX de l'espace **Formateur** (`personn
 
 ## Cahier de textes (lecture et écriture)
 
+### Lire les cahiers existants d'une séance
+
+- **Route** : `POST /planning/seance/cahier-de-textes/` (`X-Requested-With: XMLHttpRequest`)
+- **Champs** : `codeSeance=<codeSeance>`, `typeRessource=93500`, `codeRessource=<codePersonnel>`.
+- **Réponse HTML (`windows-1252`)** : fragment `#liste-cahier-texte-seance-{codeSeance}` listant chaque cahier existant dans un bloc `.js-net-cahier` :
+  - Identifiant `code_net_cahier` : attribut `data-net-cahier="<id>"` et lien `/index.php/pedagogie/cahier-de-textes/saisir/{codeSeance}/{codeNetCahier}/`.
+  - Titre : `.category-header-title`.
+  - Contenu HTML : `.formated-text`.
+
 ### Formulaire de saisie d'une séance
 
 - **Route** : `GET /pedagogie/cahier-de-textes/saisir/{codeSeance}/{codeNetCahier?}`
@@ -266,4 +275,5 @@ Un cahier de textes enregistré (`code_net_cahier`) dispose d'un espace GED déd
 ### Recopier des documents de séquence
 
 - **Modale** (`@modaleDocumentsSequence`) : `GET /pedagogie/cahier-de-textes/modale-docs-sequence/{codeNetCahier}/?fsParams={fsParams}` (`X-Requested-With: XMLHttpRequest`).
-- Liste les cases à cocher `.js-chkbx-docs` des séquences abordées ; la soumission du `<form>` en AJAX recopie les documents sélectionnés dans le cahier de textes.
+- Liste les cases à cocher `.js-chkbx-docs` des séquences abordées ; la soumission du formulaire en AJAX recopie les documents sélectionnés dans le cahier de textes.
+- **Contrainte portail formateur** : les séquences pédagogiques sont gérées côté référentiel / administration YParéo ; le portail formateur n'expose aucune route permettant de téléverser directement un fichier dans une séquence. Les deux surfaces de téléversement accessibles au formateur sont la GED du cahier de textes (`POST /document/televerser/`, répertoire `88330`) et les **Documents de liaison** (`/pedagogie/documents-liaison/deposer/`).

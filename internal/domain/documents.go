@@ -11,6 +11,14 @@ type CahierRef struct {
 	CahierID  int `json:"cahier_id"`
 }
 
+// CahierTexte represents a saved cahier de textes attached to a teaching session.
+type CahierTexte struct {
+	CahierID    int    `json:"cahier_id"`
+	SessionID   int    `json:"session_id"`
+	Title       string `json:"title"`
+	ContentHTML string `json:"content_html,omitempty"`
+}
+
 // CahierDocument represents one file attached to a cahier de textes.
 type CahierDocument struct {
 	Name        string `json:"name"`

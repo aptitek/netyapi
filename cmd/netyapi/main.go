@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	appVersion     = "0.4.0"
+	appVersion     = "0.4.1"
 	defaultCDPURL  = "http://127.0.0.1:9222"
 	defaultHost    = "ymag.cloud"
 	defaultBaseURL = "https://ecole-ipssi.ymag.cloud/index.php"
@@ -112,8 +112,8 @@ func runSchema(_ []string) error {
 		"cli_commands": []string{
 			"tui", "chrome", "mcp", "schema", "prompt [--target antigravity|claude|cursor|generic] [--json]",
 			"sessions --json", "groups --json", "devoirs --json",
-			"cdt --seance <id> --title <t> --content <c> [--json]",
-			"cdt-docs --seance <id> --cahier <id> [--upload <file>|--delete <token>|--seq-list|--seq-copy <v1,v2>] [--json]",
+			"cdt --seance <id> [--get | --title <t> --content <c> [--cahier <id>]] [--json]",
+			"cdt-docs --seance <id> [--cahier <id>] [--upload <file>|--delete <token>|--seq-list|--seq-copy <v1,v2>] [--json]",
 			"devoir --group <id> --period <id> --subject <id> --theme <t> --date <JJ/MM/AAAA> [--json]",
 			"import-csv [--dry-run] [--create-missing] [--json] <file.csv>",
 			"appreciations --group <id> --period <id> --subject <id> [--set <field=text>] [--json]",

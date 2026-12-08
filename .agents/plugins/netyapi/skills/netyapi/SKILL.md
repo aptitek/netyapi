@@ -41,7 +41,8 @@ Use this skill when the user wants to inspect their NetYParéo teaching schedule
 
 ### Cahier de textes Documents & Sequence Documents
 
-- **List attached documents**: `netypareo_list_cahier_documents` (or `netyapi cdt-docs --seance <id> --cahier <id> --json`).
-- **Upload a local file (`<= 5 MiB`)**: `netypareo_upload_cahier_document` (or `netyapi cdt-docs --seance <id> --cahier <id> --upload file.pdf --json`).
+- **Read existing cahiers (`code_net_cahier`)**: `netypareo_get_cahier` (or `netyapi cdt --seance <id> --get --json`).
+- **List attached documents**: `netypareo_list_cahier_documents` (or `netyapi cdt-docs --seance <id> [--cahier <id>] --json`). When `--cahier` / `cahier_id` is omitted, it is auto-resolved from `session_id` if unique.
+- **Upload a local file (`<= 5 MiB`)**: `netypareo_upload_cahier_document` (or `netyapi cdt-docs --seance <id> [--cahier <id>] --upload file.pdf --json`).
 - **Delete an attached document**: `netypareo_delete_cahier_document` with `file_token`.
-- **List or copy sequence documents**: `netypareo_sequence_documents` (or `netyapi cdt-docs --seance <id> --cahier <id> --seq-list` / `--seq-copy <v1,v2>`).
+- **List or copy sequence documents**: `netypareo_sequence_documents` (or `netyapi cdt-docs --seance <id> [--cahier <id>] --seq-list` / `--seq-copy <v1,v2>`). Note: NetYParéo's teacher portal does not allow uploading files directly into pedagogical sequences; upload directly to the cahier de textes instead.
